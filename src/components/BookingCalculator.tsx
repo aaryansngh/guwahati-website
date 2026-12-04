@@ -1,5 +1,5 @@
-import { useMemo, useState, useEffect } from "react";
-import { ArrowUpRight, Calculator } from "@phosphor-icons/react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { ArrowUpRight } from "@phosphor-icons/react";
 import { BUSINESS_INFO, FLEET, PICKUP_ZONES, type Vehicle } from "../data/happydrive";
 
 interface BookingCalculatorProps {
@@ -53,172 +53,201 @@ export function BookingCalculator({
     whatsappMessage
   )}`;
 
+  const breakdown = [
+    { label: "Vehicle", value: selectedVehicle.name },
+    { label: "Duration", value: `${days} day${days > 1 ? "s" : ""} × ₹${selectedVehicle.demoDailyRate.toLocaleString("en-IN")}` },
+    { label: "Pickup point", value: pickupZone.label },
+    {
+      label: "Delivery",
+      value: pickupZone.fee > 0 ? `₹${pickupZone.fee.toLocaleString("en-IN")}` : "Included",
+    },
+    { label: "Trip scope", value: tripScope === "outstation" ? "Outstation Northeast" : "Local Guwahati" },
+  ];
+
   return (
-    <section id="calculator" className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl rounded-2xl border border-slate-200 bg-white p-6 sm:p-10 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200">
-          <div>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A]">
-              Instant Trip & WhatsApp Quote
+    <section id="calculator" className="relative bg-ink py-20 text-paper sm:py-24">
+      <div className="shell">
+        <div className="grid gap-6 border-b border-paper/15 pb-8 md:grid-cols-12 md:items-end">
+          <div className="md:col-span-7">
+            <p className="label mb-5 text-[10px] text-rust">02 / Reservation desk</p>
+            <h2 className="display text-[clamp(2.2rem,4.4vw,3.9rem)]">
+              Build your trip.
+              <br />
+              <em className="italic text-paper/55">See the number first.</em>
             </h2>
-            <p className="mt-1 text-sm sm:text-base text-[#475569]">
-              Pick your ride, dates, and Guwahati pickup point to send a ready-to-confirm WhatsApp request.
-            </p>
           </div>
-          <span className="inline-flex w-max items-center gap-2 rounded-full bg-slate-100 px-3.5 py-1.5 font-mono text-xs font-medium text-[#475569]">
-            <Calculator size={15} weight="regular" />
-            Demo Estimate
-          </span>
+          <p className="max-w-[40ch] text-sm leading-relaxed text-paper/55 md:col-span-5 md:justify-self-end">
+            Choose the ride, dates and pickup point. The estimate updates live
+            and travels to WhatsApp as a ready-to-confirm request.
+          </p>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Form Controls */}
-          <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="calc-vehicle"
-                className="text-xs font-semibold uppercase tracking-wider text-[#475569]"
-              >
-                Select Vehicle
-              </label>
-              <select
-                id="calc-vehicle"
-                value={selectedVehicle.id}
-                onChange={(e) => {
-                  const found = FLEET.find((v) => v.id === e.target.value);
-                  if (found) onSelectVehicle(found);
-                }}
-                className="h-12 rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-[#0F172A] focus:border-[#0F766E] focus:outline-none"
-              >
-                {FLEET.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.name} (₹{v.demoDailyRate}/day demo)
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="calc-pickup"
-                className="text-xs font-semibold uppercase tracking-wider text-[#475569]"
-              >
-                Pickup Point
-              </label>
-              <select
-                id="calc-pickup"
-                value={pickupZoneId}
-                onChange={(e) => setPickupZoneId(e.target.value)}
-                className="h-12 rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-[#0F172A] focus:border-[#0F766E] focus:outline-none"
-              >
-                {PICKUP_ZONES.map((zone) => (
-                  <option key={zone.id} value={zone.id}>
-                    {zone.label} — {zone.fee === 0 ? "Free" : `+₹${zone.fee}`}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="calc-start-date"
-                className="text-xs font-semibold uppercase tracking-wider text-[#475569]"
-              >
-                Pickup Date
-              </label>
-              <input
-                id="calc-start-date"
-                type="date"
-                min={formatDateInput(today)}
-                value={pickupDate}
-                onChange={(e) => setPickupDate(e.target.value)}
-                className="h-12 rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-[#0F172A] focus:border-[#0F766E] focus:outline-none"
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="calc-end-date"
-                className="text-xs font-semibold uppercase tracking-wider text-[#475569]"
-              >
-                Return Date
-              </label>
-              <input
-                id="calc-end-date"
-                type="date"
-                min={pickupDate}
-                value={returnDate}
-                onChange={(e) => setReturnDate(e.target.value)}
-                className="h-12 rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-[#0F172A] focus:border-[#0F766E] focus:outline-none"
-              />
-            </div>
-
-            <div className="sm:col-span-2 flex flex-col gap-1.5">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#475569]">
-                Trip Scope
-              </span>
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setTripScope("local")}
-                  className={`h-11 rounded-xl border text-sm font-semibold transition-colors ${
-                    tripScope === "local"
-                      ? "border-[#0F766E] bg-[#0F766E]/10 text-[#0F766E]"
-                      : "border-slate-300 bg-white text-[#475569] hover:bg-slate-50"
-                  }`}
+        <div className="mt-12 grid gap-12 lg:grid-cols-12 lg:gap-16">
+          {/* Form */}
+          <div className="lg:col-span-7">
+            <div className="grid grid-cols-1 gap-x-10 gap-y-8 sm:grid-cols-2">
+              <Field label="01 — Vehicle" htmlFor="calc-vehicle">
+                <select
+                  id="calc-vehicle"
+                  value={selectedVehicle.id}
+                  onChange={(e) => {
+                    const found = FLEET.find((v) => v.id === e.target.value);
+                    if (found) onSelectVehicle(found);
+                  }}
+                  className="field"
                 >
-                  Local Guwahati
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTripScope("outstation")}
-                  className={`h-11 rounded-xl border text-sm font-semibold transition-colors ${
-                    tripScope === "outstation"
-                      ? "border-[#0F766E] bg-[#0F766E]/10 text-[#0F766E]"
-                      : "border-slate-300 bg-white text-[#475569] hover:bg-slate-50"
-                  }`}
+                  {FLEET.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.name} — ₹{v.demoDailyRate}/day
+                    </option>
+                  ))}
+                </select>
+              </Field>
+
+              <Field label="02 — Pickup point" htmlFor="calc-pickup">
+                <select
+                  id="calc-pickup"
+                  value={pickupZoneId}
+                  onChange={(e) => setPickupZoneId(e.target.value)}
+                  className="field"
                 >
-                  Outstation Northeast
-                </button>
+                  {PICKUP_ZONES.map((zone) => (
+                    <option key={zone.id} value={zone.id}>
+                      {zone.label} — {zone.fee === 0 ? "Free" : `+₹${zone.fee}`}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+
+              <Field label="03 — Pickup date" htmlFor="calc-start-date">
+                <input
+                  id="calc-start-date"
+                  type="date"
+                  min={formatDateInput(today)}
+                  value={pickupDate}
+                  onChange={(e) => setPickupDate(e.target.value)}
+                  className="field"
+                />
+              </Field>
+
+              <Field label="04 — Return date" htmlFor="calc-end-date">
+                <input
+                  id="calc-end-date"
+                  type="date"
+                  min={pickupDate}
+                  value={returnDate}
+                  onChange={(e) => setReturnDate(e.target.value)}
+                  className="field"
+                />
+              </Field>
+
+              <div className="sm:col-span-2">
+                <span className="label mb-3 block text-[10px] text-paper/45">
+                  05 — Trip scope
+                </span>
+                <div className="grid grid-cols-2 gap-3">
+                  {(
+                    [
+                      { id: "local", label: "Local Guwahati" },
+                      { id: "outstation", label: "Outstation Northeast" },
+                    ] as const
+                  ).map((option) => {
+                    const active = tripScope === option.id;
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        onClick={() => setTripScope(option.id)}
+                        aria-pressed={active}
+                        className={`label rounded-full border px-4 py-3.5 text-[10px] transition-colors duration-300 ${
+                          active
+                            ? "border-rust bg-rust text-paper"
+                            : "border-paper/25 text-paper/60 hover:border-paper/50 hover:text-paper"
+                        }`}
+                      >
+                        {option.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
+
+            <p className="mt-10 max-w-[52ch] border-t border-paper/15 pt-6 text-[12px] leading-relaxed text-paper/40">
+              Sample demo rates. Final tariff, security deposit and ID/Driving
+              Licence verification are confirmed directly with Happydrive Rentals
+              on WhatsApp.
+            </p>
           </div>
 
-          {/* Live Estimate Summary */}
-          <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-slate-50 p-6 flex flex-col justify-between gap-5">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-wider text-[#475569]">
-                Estimated Demo Total
-              </p>
-              <p className="mt-2 font-display text-4xl font-bold tracking-tight text-[#0F172A]">
+          {/* Live estimate */}
+          <div className="lg:col-span-5">
+            <div className="bg-paper p-7 text-ink sm:p-9 lg:sticky lg:top-28">
+              <div className="flex items-start justify-between gap-4">
+                <p className="label text-[10px] text-muted">Estimated total</p>
+                <span className="label border border-line px-2 py-1 text-[9px] text-muted">
+                  Demo
+                </span>
+              </div>
+
+              <p className="display mt-4 text-[clamp(3rem,7vw,4.4rem)] leading-none">
                 ₹{totalEstimate.toLocaleString("en-IN")}
               </p>
-              <p className="mt-1 text-xs text-[#475569]">
-                {days} day{days > 1 ? "s" : ""} × ₹
-                {selectedVehicle.demoDailyRate.toLocaleString("en-IN")}
-                {pickupZone.fee > 0
-                  ? ` + ₹${pickupZone.fee} delivery`
-                  : " · Free hub pickup"}
+
+              <div className="mt-6 overflow-hidden">
+                <img
+                  src={selectedVehicle.image}
+                  alt={selectedVehicle.name}
+                  className="h-28 w-full object-cover saturate-[0.85]"
+                />
+              </div>
+
+              <dl className="mt-5 divide-y divide-line border-t border-line">
+                {breakdown.map((row) => (
+                  <div key={row.label} className="flex items-baseline justify-between gap-6 py-3">
+                    <dt className="label text-[9px] text-muted">{row.label}</dt>
+                    <dd className="text-right text-[13px] font-medium text-ink">{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="label mt-7 flex items-center justify-between gap-3 rounded-full bg-rust px-6 py-4 text-[10px] text-paper transition-colors duration-300 hover:bg-ink"
+              >
+                Send quote on WhatsApp
+                <ArrowUpRight size={15} weight="bold" />
+              </a>
+
+              <p className="mt-4 text-[11px] leading-relaxed text-muted">
+                No card, no booking fee — the request opens a chat with the hub
+                so availability is confirmed by a human, 24×7.
               </p>
             </div>
-
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#3B4D3E] py-3.5 px-6 text-sm font-semibold text-[#FAF9F6] transition-colors hover:bg-[#495F4D] active:scale-[0.98]"
-            >
-              <span>Book on WhatsApp</span>
-              <ArrowUpRight size={17} weight="bold" />
-            </a>
-
-            <p className="text-[11px] leading-relaxed text-[#475569]">
-              Sample demo rates shown. Final tariff, security deposit, and
-              ID/DL verification are confirmed directly with Happydrive Rentals.
-            </p>
           </div>
         </div>
       </div>
     </section>
+  );
+}
+
+function Field({
+  label,
+  htmlFor,
+  children,
+}: {
+  label: string;
+  htmlFor: string;
+  children: ReactNode;
+}) {
+  return (
+    <div>
+      <label htmlFor={htmlFor} className="label mb-3 block text-[10px] text-paper/45">
+        {label}
+      </label>
+      {children}
+    </div>
   );
 }

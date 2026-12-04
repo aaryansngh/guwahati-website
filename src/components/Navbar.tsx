@@ -1,12 +1,13 @@
 import { useState } from "react";
-import { ArrowUpRight, Car } from "@phosphor-icons/react";
+import { ArrowUpRight, Phone, X } from "@phosphor-icons/react";
 import { BUSINESS_INFO } from "../data/happydrive";
 
 const NAV_LINKS = [
-  { label: "Fleet", href: "#fleet" },
-  { label: "Calculator", href: "#calculator" },
-  { label: "Routes", href: "#routes" },
-  { label: "Visit Us", href: "#location" },
+  { index: "01", label: "Fleet", href: "#fleet" },
+  { index: "02", label: "Reservation", href: "#calculator" },
+  { index: "03", label: "Routes", href: "#routes" },
+  { index: "04", label: "Reviews", href: "#reviews" },
+  { index: "05", label: "Visit us", href: "#location" },
 ];
 
 export function Navbar() {
@@ -18,91 +19,99 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#181A18]/95 backdrop-blur-md">
-        <nav
-          aria-label="Primary Navigation"
-          className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"
-        >
-          <a
-            href="#"
-            className="flex items-center gap-2.5 text-[#FAF9F6] focus:outline-none"
+      <header className="sticky top-0 z-50 bg-paper/90 backdrop-blur-md">
+        {/* Utility rail */}
+        <div className="hidden border-b border-line/70 md:block">
+          <div className="shell flex h-9 items-center justify-between">
+            <p className="label text-[10px] text-muted">
+              Basistha Chariali · Guwahati · Open 24×7
+            </p>
+            <div className="flex items-center gap-7">
+              <span className="label text-[10px] text-muted">
+                {BUSINESS_INFO.rating} · {BUSINESS_INFO.reviewCount}
+              </span>
+              <a
+                href={`tel:+${BUSINESS_INFO.phoneRaw}`}
+                className="label flex items-center gap-2 text-[10px] text-ink transition-colors hover:text-rust"
+              >
+                <Phone size={11} weight="regular" />
+                {BUSINESS_INFO.phoneDisplay}
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div className="border-b border-line">
+          <nav
+            aria-label="Primary Navigation"
+            className="shell flex h-[68px] items-center justify-between gap-8"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#3B4D3E] text-[#FAF9F6]">
-              <Car size={20} weight="regular" />
-            </span>
-            <span className="font-display text-lg font-bold tracking-tight whitespace-nowrap">
-              Happydrive
-            </span>
-          </a>
-
-          <ul className="hidden md:flex items-center gap-8">
-            {NAV_LINKS.map((item) => (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  className="text-sm font-medium text-stone-300 transition-colors hover:text-white whitespace-nowrap"
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-
-          <div className="flex items-center gap-2">
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="hidden sm:inline-flex items-center gap-2 rounded-full bg-[#3B4D3E] px-5 py-2.5 text-sm font-semibold text-[#FAF9F6] transition-colors hover:bg-[#495F4D] active:scale-[0.98] whitespace-nowrap"
-            >
-              <span>Book on WhatsApp</span>
-              <ArrowUpRight size={16} weight="bold" />
+            <a href="#" className="flex items-baseline gap-2">
+              <span className="display text-[26px] leading-none tracking-[-0.01em] text-ink">
+                Happydrive
+              </span>
+              <span className="label hidden text-[9px] text-muted sm:block">
+                Rentals
+              </span>
             </a>
 
-            <button
-              type="button"
-              onClick={() => setOpen((prev) => !prev)}
-              aria-expanded={open}
-              aria-label={open ? "Close menu" : "Open menu"}
-              className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-[#0F172A] md:hidden"
-            >
-              <span
-                className={`absolute h-0.5 w-4 bg-current transition-all duration-300 ${
-                  open ? "rotate-45" : "-translate-y-1.5"
-                }`}
-              />
-              <span
-                className={`absolute h-0.5 w-4 bg-current transition-all duration-300 ${
-                  open ? "opacity-0" : "opacity-100"
-                }`}
-              />
-              <span
-                className={`absolute h-0.5 w-4 bg-current transition-all duration-300 ${
-                  open ? "-rotate-45" : "translate-y-1.5"
-                }`}
-              />
-            </button>
-          </div>
-        </nav>
+            <ul className="hidden items-center gap-8 md:flex">
+              {NAV_LINKS.map((item) => (
+                <li key={item.href}>
+                  <a
+                    href={item.href}
+                    className="group flex items-baseline gap-1.5 text-[13px] font-medium text-ink/75 transition-colors hover:text-ink"
+                  >
+                    <span className="label text-[9px] text-rust/70 transition-colors group-hover:text-rust">
+                      {item.index}
+                    </span>
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+
+            <div className="flex items-center gap-2">
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="label hidden items-center gap-2.5 rounded-full bg-ink px-5 py-3 text-[10px] text-paper transition-colors hover:bg-rust sm:inline-flex"
+              >
+                Book on WhatsApp
+                <ArrowUpRight size={14} weight="bold" />
+              </a>
+
+              <button
+                type="button"
+                onClick={() => setOpen((prev) => !prev)}
+                aria-expanded={open}
+                aria-label={open ? "Close menu" : "Open menu"}
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-ink md:hidden"
+              >
+                {open ? <X size={18} /> : <MenuIcon />}
+              </button>
+            </div>
+          </nav>
+        </div>
       </header>
 
-      {/* Mobile Drawer */}
+      {/* Mobile drawer */}
       <div
-        className={`fixed inset-0 top-16 z-40 flex flex-col bg-white px-6 py-8 transition-all duration-300 md:hidden ${
-          open
-            ? "pointer-events-auto opacity-100"
-            : "pointer-events-none opacity-0"
+        className={`fixed inset-0 z-40 flex flex-col bg-paper transition-all duration-300 md:hidden ${
+          open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
         }`}
       >
-        <nav className="flex flex-col gap-5">
+        <div className="shell flex flex-1 flex-col justify-center gap-1 pb-28">
           {NAV_LINKS.map((item) => (
             <a
               key={item.href}
               href={item.href}
               onClick={() => setOpen(false)}
-              className="font-display text-2xl font-semibold text-[#0F172A] border-b border-slate-100 pb-3"
+              className="flex items-baseline gap-4 border-b border-line py-4"
             >
-              {item.label}
+              <span className="label text-[10px] text-rust">{item.index}</span>
+              <span className="display text-4xl text-ink">{item.label}</span>
             </a>
           ))}
           <a
@@ -110,13 +119,22 @@ export function Navbar() {
             target="_blank"
             rel="noreferrer"
             onClick={() => setOpen(false)}
-            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0F766E] py-3.5 text-base font-semibold text-white"
+            className="label mt-8 flex items-center justify-center gap-3 rounded-full bg-ink px-6 py-4 text-[11px] text-paper"
           >
-            <span>Book on WhatsApp</span>
-            <ArrowUpRight size={18} weight="bold" />
+            Book on WhatsApp
+            <ArrowUpRight size={15} weight="bold" />
           </a>
-        </nav>
+        </div>
       </div>
     </>
+  );
+}
+
+function MenuIcon() {
+  return (
+    <svg width="18" height="10" viewBox="0 0 18 10" aria-hidden="true">
+      <line x1="0" y1="1" x2="18" y2="1" stroke="currentColor" strokeWidth="1.4" />
+      <line x1="0" y1="9" x2="12" y2="9" stroke="currentColor" strokeWidth="1.4" />
+    </svg>
   );
 }

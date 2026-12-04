@@ -47,7 +47,7 @@ export const BUSINESS_INFO = {
   hours: "Open 24×7",
   rating: "4.8★",
   reviewCount: "200+ local reviews",
-  heroImage: "/images/innova.jpg",
+  heroImage: "/images/hero-road.jpg",
 };
 
 export const PICKUP_ZONES: PickupZone[] = [
@@ -153,7 +153,7 @@ export const EXPEDITION_ROUTES: ExpeditionRoute[] = [
     distance: "175 km",
     driveTime: "4.5 hrs",
     recommended: "Swift / Thar 4×4",
-    image: "/images/shillong.jpg",
+    image: "/images/dawki.jpg",
   },
   {
     id: "kaziranga",
